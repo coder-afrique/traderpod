@@ -1,0 +1,14 @@
+{
+  "name": "traders-pod-mvp",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace @traderspod/web run dev",
+    "dev:api": "npm --workspace @traderspod/api run dev",
+    "build": "npm run build -w @traderspod/shared && npm run build -w @traderspod/api && npm run build -w @traderspod/web"
+  }
+}
