@@ -1,6 +1,7 @@
 import type { ConnectionStatus, DashboardSummary, ProfilePayload, RuleSet } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787";
+// Use same-origin API paths so mobile only needs access to port 3000.
+const API_URL = "";
 
 export async function login(email: string): Promise<{ token: string; email: string }> {
   const res = await fetch(`${API_URL}/auth/login`, {

@@ -22,6 +22,7 @@ type ConnectForm = z.infer<typeof connectSchema>;
 export default function HomePage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const setToken = useSessionStore((s) => s.setToken);
   const setConnected = useSessionStore((s) => s.setConnected);
 
@@ -37,16 +38,22 @@ export default function HomePage() {
   });
 
   async function onSubmit(values: ConnectForm) {
-    const auth = await login(values.email);
-    setToken(auth.token);
-    await connectAccount({
-      platform: values.platform,
-      server: values.server,
-      login: values.login,
-      investorPassword: values.investorPassword
-    });
-    setConnected(true);
-    router.push("/app/dashboard");
+    setSubmitError(null);
+    try {
+      const auth = await login(values.email);
+      setToken(auth.token);
+      await connectAccount({
+        platform: values.platform,
+        server: values.server,
+        login: values.login,
+        investorPassword: values.investorPassword
+      });
+      setConnected(true);
+      router.push("/app/dashboard");
+    } catch (error) {
+      setSubmitError("Connection failed. Confirm API is running and reachable from your phone.");
+      console.error(error);
+    }
   }
 
   return (
@@ -97,20 +104,27 @@ export default function HomePage() {
                 <p className="mt-1 text-sm text-textMuted">Minimal fields for quick start.</p>
                 <div className="mt-4 grid gap-2">
                   <input className="ui-field rounded-xl px-3 py-3 text-sm" placeholder="Email" {...form.register("email")} />
+                  {form.formState.errors.email ? <p className="text-xs text-alertRed">{form.formState.errors.email.message}</p> : null}
                   <select className="ui-field rounded-xl px-3 py-3 text-sm" {...form.register("platform")}>
                     <option value="MT5">MT5</option>
                     <option value="MT4">MT4</option>
                   </select>
                   <input className="ui-field rounded-xl px-3 py-3 text-sm" placeholder="Server" {...form.register("server")} />
+                  {form.formState.errors.server ? <p className="text-xs text-alertRed">{form.formState.errors.server.message}</p> : null}
                   <input className="ui-field rounded-xl px-3 py-3 text-sm" placeholder="Login" {...form.register("login")} />
+                  {form.formState.errors.login ? <p className="text-xs text-alertRed">{form.formState.errors.login.message}</p> : null}
                   <input
                     className="ui-field rounded-xl px-3 py-3 text-sm"
                     type="password"
                     placeholder="Investor password"
                     {...form.register("investorPassword")}
                   />
+                  {form.formState.errors.investorPassword ? (
+                    <p className="text-xs text-alertRed">{form.formState.errors.investorPassword.message}</p>
+                  ) : null}
                 </div>
-                <PrimaryButton type="submit" disabled={form.formState.isSubmitting}>
+                {submitError ? <p className="mt-3 text-sm text-alertRed">{submitError}</p> : null}
+                <PrimaryButton type="button" onClick={form.handleSubmit(onSubmit)} disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting ? "Connecting..." : "Connect MetaTrader"}
                 </PrimaryButton>
               </form>
